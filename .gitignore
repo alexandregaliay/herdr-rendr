@@ -1,0 +1,6 @@
+# Written by Herdr on every start
+mods/*/gpui-kit.d.ts
+mods/*/herdr.d.ts
+mods/*/jsconfig.json
+.DS_Store
+__pycache__/

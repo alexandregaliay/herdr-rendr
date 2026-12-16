@@ -1,0 +1,18 @@
+{
+  "place": "none",
+  "palette": [
+    {
+      "title": "Rendr",
+      "command": "mod.open",
+      "args": {
+        "name": "rendr"
+      },
+      "words": "rendr claude chat code transcript conversation ram"
+    },
+    {
+      "title": "Rendr: reset size",
+      "command": "rendr.reset",
+      "words": "rendr claude resize split half 50"
+    }
+  ]
+}

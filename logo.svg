@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128">
+  <title>Rendr</title>
+  <defs>
+    <clipPath id="sweep">
+      <rect x="0" y="0" width="24" height="2.4">
+        <animate attributeName="height" values="2.4;24" dur="2.4s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+  </defs>
+  <g fill="#F2C230">
+    <rect x="2" y="3" width="20" height="4.6" rx="2.2"/>
+    <rect x="2" y="9.7" width="12" height="4.6" rx="2.2" opacity="0.8"/>
+    <rect x="2" y="16.4" width="16" height="4.6" rx="2.2" opacity="0.6"/>
+  </g>
+  <g fill="#F59A1B" clip-path="url(#sweep)">
+    <rect x="2" y="3" width="20" height="4.6" rx="2.2"/>
+    <rect x="2" y="9.7" width="12" height="4.6" rx="2.2"/>
+    <rect x="2" y="16.4" width="16" height="4.6" rx="2.2"/>
+  </g>
+</svg>
