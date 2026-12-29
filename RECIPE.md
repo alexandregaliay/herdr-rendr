@@ -120,8 +120,10 @@ Top to bottom, in the theme's `background`, text 14 px in the UI font:
 
 ## Watch out
 
-- Herdr ships Geist in Regular only: without the faces in `fonts/` (SemiBold, Bold, Italic, OFL),
-  bold and italic look like plain text. They load when Herdr starts or its look changes.
+- Herdr ships Geist in Regular only: without the faces in `fonts/` (SemiBold, Italic, SemiBold
+  Italic, OFL), bold and italic look like plain text. They load when Herdr starts or its look
+  changes. There is no Bold face on purpose: Markdown bold then falls back to SemiBold, which is
+  lighter (`TextView` has no setting for it).
 - With `mods/rendr` as a symlink to a clone, Herdr misses saves inside it: run
   `touch -h ~/.config/herdr-app/mods/rendr` to reload.
 - Session files reach several MB (images are inline base64) and pass `readTextFile`'s 1 MiB

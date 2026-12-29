@@ -48,9 +48,9 @@ Ask the agent in your Herdr window:
 Or copy it by hand: put the `mods/rendr` folder in `~/.config/herdr-app/mods/`, then run
 `herdr-app check ~/.config/herdr-app/mods/rendr`. Restart Herdr once, so it loads the fonts.
 
-Herdr ships Geist in Regular only, so Rendr brings its SemiBold, Bold and Italic faces (SIL Open
-Font License, in `mods/rendr/fonts`). Herdr loads them for the whole app: bold text in other mods
-can show bolder too.
+Herdr ships Geist in Regular only, so Rendr brings its SemiBold, Italic and SemiBold Italic faces
+(SIL Open Font License, in `mods/rendr/fonts`). Bold text shows in SemiBold, as Bold looked too
+heavy. Herdr loads them for the whole app: bold text in other mods can show bolder too.
 
 ## Use
 
