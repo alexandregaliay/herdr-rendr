@@ -1,10 +1,12 @@
 // The Markdown behind a selection. A selection that starts or ends inside **bold**, *italic*,
 // ~~strike~~, `code` or a [link](url) cuts it in two: its range holds one marker without the other.
 // selectedMarkdown puts the missing one back. Text selected wholly inside one span stays bare, so
-// a command picked out of `code` pastes without backticks.
+// a command picked out of `code` pastes without backticks. In the same way, a selection's first line
+// gets its heading, list or quote marker back, unless the selection stays within that line.
 
 const FENCE = /^\s*(?:>\s*)*(?:[-*+]\s+|\d+[.)]\s+)?(`{3,}|~{3,})/;
 const NEW_BLOCK = /^\s*(?:[-*+]\s|\d+[.)]\s|#{1,6}\s|>|\|)/;
+const BLOCK_MARK = /^(\s*)((?:(?:>|(?:[-*+]|\d+[.)]|#{1,6})(?=\s))\s*)+(?:\[[ xX]\]\s+)?)/;
 const LINK_END = /\]\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)/y;
 const isSpace = (c) => !c || /\s/.test(c);
 const isPunct = (c) => Boolean(c) && /[\p{P}\p{S}]/u.test(c);
@@ -71,6 +73,23 @@ function allSpans(source) {
   return spans.sort((a, b) => a.start - b.start || b.end - a.end); // outer spans first
 }
 
+// The heading, list or quote marker of the line that holds `at` ({ indent, mark, inner: where its
+// content starts, end: the line's end }), or null: no marker, or a line of a code block.
+function blockMark(source, at) {
+  let pos = 0, fence = null;
+  for (const line of source.split("\n")) {
+    const end = pos + line.length, mark = FENCE.exec(line)?.[1];
+    if (at <= end) {
+      const m = fence || mark ? null : BLOCK_MARK.exec(line);
+      return m && { indent: m[1], mark: m[2], inner: pos + m[0].length, end };
+    }
+    if (fence) { if (mark?.startsWith(fence)) fence = null; }
+    else if (mark) fence = mark;
+    pos = end + 1;
+  }
+  return null;
+}
+
 export function selectedMarkdown(source, start, end) {
   const spans = allSpans(source);
   // An edge that only touches a marker, with none of its content: leave the marker out.
@@ -87,5 +106,11 @@ export function selectedMarkdown(source, start, end) {
     if (startsIn && end > s.outer) { before += source.slice(s.start, s.inner); from = Math.max(from, s.inner); }
     if (endsIn && start < s.inner) { after = source.slice(s.outer, s.end) + after; to = Math.min(to, s.outer); }
   }
-  return before + source.slice(from, to).trim() + after;
+  // Start on the first selected character: a range can begin at the end of the line before.
+  while (from < to && isSpace(source[from])) from++;
+  const block = blockMark(source, from);
+  if (!block || !source.slice(block.end, to).trim()) return before + source.slice(from, to).trim() + after;
+  // The first line loses its indent, so the next ones lose as much: siblings stay siblings.
+  const text = source.slice(Math.max(from, block.inner), to).trim().replaceAll(`\n${block.indent}`, "\n");
+  return block.mark + before + text + after;
 }

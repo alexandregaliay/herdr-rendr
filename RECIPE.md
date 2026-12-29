@@ -79,7 +79,8 @@ Top to bottom, in the theme's `background`, text 14 px in the UI font:
 - **Sub-agents:** **Open transcript** swaps the chat for the sub-agent's own file (live while it
   runs); **‹ Main** or following another terminal swaps back.
 - **Copy:** Cmd+C on a Markdown selection copies its Markdown source, with
-  markers cut at its edges (bold, italic, strike, code, links) put back; elsewhere the usual copy.
+  markers cut at its edges (bold, italic, strike, code, links) put back, and
+  its first line's heading, list or quote marker when it runs past that line; elsewhere the usual copy.
 
 ## Built from
 
