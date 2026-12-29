@@ -78,11 +78,13 @@ Top to bottom, in the theme's `background`, text 14 px in the UI font:
   terminal is back at its shell, it sends ` clear` to it.
 - **Sub-agents:** **Open transcript** swaps the chat for the sub-agent's own file (live while it
   runs); **‹ Main** or following another terminal swaps back.
-- **Copy:** Cmd+C on a Markdown selection copies its Markdown source; elsewhere the usual copy.
+- **Copy:** Cmd+C on a Markdown selection copies its Markdown source, with
+  markers cut at its edges (bold, italic, strike, code, links) put back; elsewhere the usual copy.
 
 ## Built from
 
-- **One mod, `mods/rendr`:** `main.js` (the view), `logo.js` (icon), `mod.json`
+- **One mod, `mods/rendr`:** `main.js` (the view), `logo.js` (icon),
+  `selection.js` (a selection's Markdown), `mod.json`
   (`place: "none"`, palette entries `mod.open {name: "rendr"}` and `rendr.reset`),
   `find_session.py`, `slim.py`, SVG icons (`check`, `copy`, `code`, `markdown`,
   `rendr-lines`, `rendr-lines-lit`).
@@ -112,10 +114,15 @@ Top to bottom, in the theme's `background`, text 14 px in the UI font:
 - **gpui:** `TextView.markdown` (selectable, raw HTML off), `ScrollHandle`, `image`, `svg`,
   `.frames` (spinner), `.loop` (pulses, and the icon's lit lines: a clip whose height loops
   from 10% to 100% over 2.4 s while Claude works), `cx.bind_keys` for Cmd+C in context
-  `Rendr > TextView`.
+  `RendrSelection > TextView`, a context set only while Markdown is selected (a propagated
+  action would reach Herdr, which reports it as an unknown command).
 
 ## Watch out
 
+- Herdr ships Geist in Regular only: without the faces in `fonts/` (SemiBold, Bold, Italic, OFL),
+  bold and italic look like plain text. They load when Herdr starts or its look changes.
+- With `mods/rendr` as a symlink to a clone, Herdr misses saves inside it: run
+  `touch -h ~/.config/herdr-app/mods/rendr` to reload.
 - Session files reach several MB (images are inline base64) and pass `readTextFile`'s 1 MiB
   limit: read them through `exec` and the slimming script, not directly.
 - Herdr keeps `app: "claude-code"` on a terminal after `/exit`; only `status` goes back to

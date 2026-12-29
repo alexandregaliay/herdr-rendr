@@ -5,6 +5,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle, TextView } from "gpui-base";
 import { exec, hc, appHome, watchFolder, home, panes, focused, window, theme, settings, props, checking, run, notify, closeOverlay, nextCommand, shared, setShared, layout } from "herdr";
 import { shinyLogo } from "./logo.js";
+import { selectedMarkdown } from "./selection.js";
 
 const MAX_ITEMS = 300;        // only the last N blocks are drawn
 const MAX_LINES = 40;         // lines shown in an expanded tool block
@@ -21,8 +22,10 @@ const RESIZE = "rendr.resize", SHARE = 0.6;
 const RENAMED = "rendr.renamed";
 // Cmd+C inside Rendr copies a selection as the Markdown it was rendered from (headings,
 // lists, **bold**, `code`, links), not as the plain text the TextView would copy. The binding sits
-// on TextView's own depth, added after it, so it wins; with no Markdown selection it hands over.
-const COPY_MD = "rendr::CopyMarkdown";
+// on TextView's own depth, added after it, so it wins. The key context is only there while a
+// Markdown selection is: without one, the usual copy runs. Never propagate the action instead: it
+// would reach Herdr's root, which runs it as a command and reports "unknown command".
+const COPY_MD = "rendr::CopyMarkdown", COPY_CONTEXT = "RendrSelection";
 let keysBound = false; // the keymap is the whole app's: one binding serves every open copy
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
@@ -273,8 +276,8 @@ export default class Rendr extends View {
       if (keysBound) return;
       try {
         cx.bind_keys([
-          { keystroke: "cmd-c", action: COPY_MD, context: "Rendr > TextView" },
-          { keystroke: "cmd-c", action: COPY_MD, context: "Rendr" },
+          { keystroke: "cmd-c", action: COPY_MD, context: `${COPY_CONTEXT} > TextView` },
+          { keystroke: "cmd-c", action: COPY_MD, context: COPY_CONTEXT },
         ]);
         keysBound = true;
       } catch (e) {
@@ -408,15 +411,15 @@ export default class Rendr extends View {
   // A selectable Markdown view that remembers the source of its selection, for COPY_MD.
   md(id, text) {
     return TextView.markdown(id, text).raw_html(false).selectable(true).scrollable(false)
-      .on_selection_change((s, _cx) => {
-        if (s) this.selection = { id, md: s.range ? text.slice(s.range.start, s.range.end).trim() : s.text };
+      .on_selection_change((s, cx) => {
+        if (s) this.selection = { id, md: s.range ? selectedMarkdown(text, s.range.start, s.range.end) : s.text };
         else if (this.selection?.id === id) this.selection = null;
+        cx.notify(); // the key context follows the selection
       });
   }
 
   copyMarkdown(cx) {
-    if (!this.selection?.md) { cx.propagate(); return; } // nothing of ours: the usual copy
-    cx.write_to_clipboard(this.selection.md);
+    if (this.selection?.md) cx.write_to_clipboard(this.selection.md);
   }
 
   mono(el) { const s = settings(), f = s.font_family ?? s.font; return typeof f === "string" ? el.font_family(f) : el; }
@@ -701,7 +704,8 @@ export default class Rendr extends View {
         .on_scroll_wheel((_e, cx) => this.scrolled(cx)).on_mouse_up("left", (_e, cx) => this.scrolled(cx)).px(16).py(12).gap(10).children(rows);
     }
 
-    return v_flex().id("rendr").key_context("Rendr").on_action(COPY_MD, (_e, cx) => this.copyMarkdown(cx))
+    return v_flex().id("rendr")
+      .when(Boolean(this.selection?.md), (el) => el.key_context(COPY_CONTEXT).on_action(COPY_MD, (_e, cx) => this.copyMarkdown(cx)))
       .on_size_change((size, cx) => { if (!checking()) this.sized(size); }).size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(14)
       .child(header).when(Boolean(warning), (el) => el.child(warning)).child(body)
       .when(Boolean(pane && !this.error && this.meta), (el) => el.child(this.footer(t)));

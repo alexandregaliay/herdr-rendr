@@ -46,7 +46,11 @@ Ask the agent in your Herdr window:
 > Add the mod at github.com/alexandregaliay/herdr-rendr
 
 Or copy it by hand: put the `mods/rendr` folder in `~/.config/herdr-app/mods/`, then run
-`herdr-app check ~/.config/herdr-app/mods/rendr`.
+`herdr-app check ~/.config/herdr-app/mods/rendr`. Restart Herdr once, so it loads the fonts.
+
+Herdr ships Geist in Regular only, so Rendr brings its SemiBold, Bold and Italic faces (SIL Open
+Font License, in `mods/rendr/fonts`). Herdr loads them for the whole app: bold text in other mods
+can show bolder too.
 
 ## Use
 
