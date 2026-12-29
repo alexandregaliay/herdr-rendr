@@ -23,6 +23,7 @@ const RENAMED = "rendr.renamed";
 // lists, **bold**, `code`, links), not as the plain text the TextView would copy. The binding sits
 // on TextView's own depth, added after it, so it wins; with no Markdown selection it hands over.
 const COPY_MD = "rendr::CopyMarkdown";
+let keysBound = false; // the keymap is the whole app's: one binding serves every open copy
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
 // Write / Edit calls on Markdown files: shown as a collapsed card with a Markdown icon, not raw.
@@ -230,10 +231,6 @@ export default class Rendr extends View {
     this.scroll = ScrollHandle.new(); this.pinned = true;
     this.toggled = new Set();
     this.selection = null; // { id, md }: the Markdown behind the shown selection
-    if (!checking()) cx.bind_keys([
-      { keystroke: "cmd-c", action: COPY_MD, context: "Rendr > TextView" },
-      { keystroke: "cmd-c", action: COPY_MD, context: "Rendr" },
-    ]);
     this.items = [];
     this.results = {};
     this.gen = 0;
@@ -248,6 +245,7 @@ export default class Rendr extends View {
       cx.timer.every(250, (cx) => this.watchSessions(cx));
       return;
     }
+    this.bindKeys(cx);
     this.key = null; // follow the session again: the old load task is gone
     cx.timer.every(5000, (cx) => { if (this.poll) this.reload(this.gen, cx); });
     // Coming back to this tab (or space): a hidden pane isn't laid out, so scrolls asked for while
@@ -264,6 +262,26 @@ export default class Rendr extends View {
     });
     // "rendr.reset" (palette: "Rendr: reset size"): back to the 40/60 split.
     cx.spawn(async () => { for (;;) { if ((await nextCommand()) === "reset") this.resetSize(); } });
+  }
+
+  // From a timer, not init(): Herdr refuses bind_keys in some phases (such as render), and an error
+  // there would replace the whole view. If it still fails, try again a few times; until then
+  // Cmd+C is the TextView's own plain-text copy.
+  bindKeys(cx, tries = 5) {
+    if (keysBound) return;
+    cx.timer.after(50, (cx) => {
+      if (keysBound) return;
+      try {
+        cx.bind_keys([
+          { keystroke: "cmd-c", action: COPY_MD, context: "Rendr > TextView" },
+          { keystroke: "cmd-c", action: COPY_MD, context: "Rendr" },
+        ]);
+        keysBound = true;
+      } catch (e) {
+        if (tries > 1) cx.timer.after(1000, (cx) => this.bindKeys(cx, tries - 1));
+        else console.warn(`Rendr: Cmd+C as Markdown is off: ${e?.message ?? e}`);
+      }
+    });
   }
 
   close() { this.watch?.cancel(); }
