@@ -71,9 +71,6 @@ Herdr mods are trusted code, so here is everything Rendr touches:
   terminal, `wc`, `ls` and `test`.
 - **Writes** images from sessions to `~/.config/herdr-app/data/rendr/img/` (the 400 most recent
   are kept).
-- **Types** ` clear` in the terminal after Claude exits, so the shell doesn't keep the screen
-  Claude drew at the narrow width. The leading space keeps it out of zsh and bash history
-  when they ignore lines starting with a space.
 - **Changes your layout** only when you click **auto-open**: it adds or removes one invisible
   block.
 - No network access.

@@ -74,8 +74,7 @@ Top to bottom, in the theme's `background`, text 14 px in the UI font:
   true}}}` with `layout.set`. On Herdr's own layouts (`main`, `terminals`, `win98`) it posts a
   toast whose click runs `layout.clone`. The watcher copy checks every 250 ms: a new running
   Claude terminal in a tab without Rendr gets one (sessions already running in the first 8 s
-  are only noted); a Rendr pane whose tab has no running Claude closes at once; then, once that
-  terminal is back at its shell, it sends ` clear` to it.
+  are only noted); a Rendr pane whose tab has no running Claude closes at once.
 - **Sub-agents:** **Open transcript** swaps the chat for the sub-agent's own file (live while it
   runs); **‹ Main** or following another terminal swaps back.
 - **Copy:** Cmd+C on a Markdown selection copies its Markdown source, with
@@ -109,7 +108,7 @@ Top to bottom, in the theme's `background`, text 14 px in the UI font:
   time), `toolUseResult.interrupted` / `returnCodeInterpretation`, a failed result's text
   `Exit code N`.
 - **herdr functions:** `panes`, `focused`, `window`, `theme`, `settings`, `props`, `layout`,
-  `shared` / `setShared` (`layout`, `rendr.resize`, `rendr.renamed`), `exec`, `hc`,
+  `shared` / `setShared` (`layout`, `rendr.resize`, `rendr.renamed`), `exec`,
   `watchFolder`, `run` (`pane.split`, `pane.focus`, `pane.close`, `pane.rename`,
   `pane.resize`, `layout.set`), `notify`, `closeOverlay`, `nextCommand`, `checking`.
 - **gpui:** `TextView.markdown` (selectable, raw HTML off), `ScrollHandle`, `image`, `svg`,
@@ -155,5 +154,4 @@ Top to bottom, in the theme's `background`, text 14 px in the UI font:
 - An Agent card shows its type; **Open transcript** shows the sub-agent's chat; **‹ Main**
   comes back.
 - The bottom bar shows the model, effort, mode and context tokens.
-- With **auto-open** on, starting Claude in a new tab opens Rendr there, and `/exit` closes it
-  and clears the terminal.
+- With **auto-open** on, starting Claude in a new tab opens Rendr there, and `/exit` closes it.

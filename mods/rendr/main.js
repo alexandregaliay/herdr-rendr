@@ -3,7 +3,7 @@
 // ~/.claude/projects/<cwd>/<session>.jsonl. Read-only: you still type in the Claude terminal.
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle, TextView } from "gpui-base";
-import { exec, hc, appHome, watchFolder, home, panes, focused, window, theme, settings, props, checking, run, notify, closeOverlay, nextCommand, shared, setShared, layout } from "herdr";
+import { exec, appHome, watchFolder, home, panes, focused, window, theme, settings, props, checking, run, notify, closeOverlay, nextCommand, shared, setShared, layout } from "herdr";
 import { shinyLogo } from "./logo.js";
 import { selectedMarkdown } from "./selection.js";
 
@@ -245,7 +245,7 @@ export default class Rendr extends View {
     this.build = BUILD;
     if (this.watcher) {
       this.started = Date.now(); this.known = new Set(); this.gone = new Set();
-      cx.timer.every(250, (cx) => this.watchSessions(cx));
+      cx.timer.every(250, () => this.watchSessions());
       return;
     }
     this.bindKeys(cx);
@@ -605,7 +605,7 @@ export default class Rendr extends View {
     split(claude);
   }
 
-  watchSessions(cx) {
+  watchSessions() {
     const all = panes(), now = new Set(all.filter(isRunning).map((p) => p.terminal));
     // For a few seconds after start, sessions already running are just noted, not opened.
     if (Date.now() - this.started > 8000) {
@@ -622,21 +622,7 @@ export default class Rendr extends View {
       if (all.some((p) => p.tab === r.tab && isRunning(p)) || this.gone.has(r.pane)) continue;
       this.gone.add(r.pane); // asked once: the close lands before the next check
       run("pane.close", { pane: r.pane });
-      // Claude exited back to the shell: its last screen was drawn at the narrow width, so clear
-      // the terminal (screen and scrollback) once the pane is full width again.
-      for (const c of all.filter((p) => p.tab === r.tab && isClaude(p))) this.clearShell(c.terminal, cx);
     }
-  }
-
-  // Types " clear" (the leading space keeps it out of zsh's history) once the terminal is back at
-  // its shell: Claude may take a moment to hand the terminal back. Gives up after ~3 s.
-  clearShell(terminal, cx, tries = 0) {
-    cx.timer.after(200, (cx) => {
-      const p = panes().find((x) => x.terminal === terminal);
-      if (!p || isRunning(p)) return; // closed, or Claude started again
-      if (!p.program?.shell) { if (tries < 15) this.clearShell(terminal, cx, tries + 1); return; }
-      hc(["send", terminal, " clear"]).catch(() => {});
-    });
   }
 
   // Once laid out: name the pane (its header shows the name), and right after a split, grow it from
